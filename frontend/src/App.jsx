@@ -4,10 +4,11 @@ import AppMenu from './components/AppMenu.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import ClipPlayer from './components/ClipPlayer.jsx'
 import DriveAnalysis from './components/DriveAnalysis.jsx'
+import Intro from './components/Intro.jsx'
 import LiveDrive from './components/LiveDrive.jsx'
 import NearMissList from './components/NearMissList.jsx'
 import VideoUpload from './components/VideoUpload.jsx'
-import { PAGES } from './constants.js'
+import { CONNECT_ERROR, PAGES } from './constants.js'
 
 // 위쪽 줄(로고 + ☰), 화면 제목, 지금 고른 화면 하나, 아래 고정 바를 그린다 (라우터 라이브러리 없이 state 하나로).
 export default function App() {
@@ -17,12 +18,17 @@ export default function App() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState(null)
+  const [showIntro, setShowIntro] = useState(true) // 앱을 켤 때 한 번만 인트로를 보여 준다
 
   // useCallback: 아래 useEffect 의존성에 넣어도 렌더마다 다시 실행되지 않게 같은 함수를 유지한다
   const loadEvents = useCallback(() => {
     fetchEvents()
-      .then(setEvents)
-      .catch((e) => setError(e.message))
+      .then((list) => {
+        setEvents(list)
+        setError(null) // 전에 실패했다가 이번에 받아졌으면 오류 문구를 지운다
+      })
+      // 서버가 꺼졌거나 주소에 닿지 않으면 fetch가 TypeError("Failed to fetch")를 낸다 → 알아듣기 쉬운 말로
+      .catch((e) => setError(e instanceof TypeError ? CONNECT_ERROR : e.message))
       .finally(() => setLoading(false))
   }, [])
 
@@ -31,6 +37,16 @@ export default function App() {
     if (page === 'records') loadEvents()
   }, [page, loadEvents])
 
+  // useCallback: Intro의 타이머 useEffect가 렌더마다 다시 시작되지 않게 같은 함수를 유지한다
+  const hideIntro = useCallback(() => setShowIntro(false), [])
+
+  // 다시 시도: 오류를 지우고 '불러오는 중'으로 돌린 뒤 다시 받는다
+  function retryEvents() {
+    setError(null)
+    setLoading(true)
+    loadEvents()
+  }
+
   function selectPage(key) {
     setPage(key)
     setMenuOpen(false)
@@ -38,6 +54,7 @@ export default function App() {
 
   return (
     <>
+      {showIntro && <Intro onDone={hideIntro} />}
       <header className="topbar">
         {/* 로고를 누르면 메인 화면(실시간 주행 카메라)으로 돌아간다 */}
         <button className="logo-button" aria-label="메인 화면" onClick={() => selectPage('drive')}>
@@ -65,7 +82,12 @@ export default function App() {
               <ClipPlayer key={selectedId} eventId={selectedId} onClose={() => setSelectedId(null)} />
             )}
             {loading && <p className="muted">불러오는 중…</p>}
-            {error && <p className="error">{error}</p>}
+            {error && (
+              <div className="retry">
+                <p className="error">{error}</p>
+                <button onClick={retryEvents}>다시 시도</button>
+              </div>
+            )}
             {!loading && !error && (
               <NearMissList events={events} selectedId={selectedId} onSelect={setSelectedId} />
             )}

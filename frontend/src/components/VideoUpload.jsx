@@ -48,12 +48,16 @@ export default function VideoUpload({ onShowResults }) {
 
   return (
     <section className="upload">
-      <input
-        type="file"
-        accept="video/*,.avi"
-        disabled={busy}
-        onChange={(e) => setFile(e.target.files[0] ?? null)}
-      />
+      {/* 기본 파일 선택 칸은 작고 모양을 못 바꿔서 숨기고, label을 앱 스타일 버튼으로 쓴다 (label을 누르면 input이 열림) */}
+      <label className={`file-button${busy ? ' disabled' : ''}`}>
+        <input
+          type="file"
+          accept="video/*,.avi"
+          disabled={busy}
+          onChange={(e) => setFile(e.target.files[0] ?? null)}
+        />
+        {file ? file.name : '영상 파일 고르기'}
+      </label>
       <button disabled={!file || busy} onClick={handleUpload}>
         {uploading ? '올리는 중…' : '영상 분석'}
       </button>

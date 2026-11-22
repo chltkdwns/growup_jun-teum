@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { liveSocketUrl } from '../api.js'
 import {
+  ALERT_LEVELS,
   LEVEL_ORDER,
+  LEVELS,
   LIVE_FRAME_ASPECT,
   LIVE_FRAME_WIDTH_PX,
   LIVE_JPEG_QUALITY,
@@ -12,8 +14,8 @@ import { playWarningSound, unlockSound } from '../warningSound.js'
 import { topWarning } from '../warnings.js'
 import BoxOverlay from './BoxOverlay.jsx'
 import DriveStats from './DriveStats.jsx'
-import GpsPanel from './GpsPanel.jsx'
 import LaneOverlay from './LaneOverlay.jsx'
+import LiveMetrics from './LiveMetrics.jsx'
 import WarningBadge from './WarningBadge.jsx'
 
 // 이번 주행 분석의 처음 값
@@ -172,9 +174,16 @@ export default function LiveDrive() {
     }
   }
 
+  // 경고·위험일 때 카메라 테두리를 그 단계 색으로 (단계는 서버가 정한 값 그대로)
+  const topLevel = topWarning(warnings)?.level ?? 'safe'
+  const alert = running && ALERT_LEVELS.includes(topLevel)
+
   return (
     <section className="live">
-      <div className="live-view">
+      <div
+        className={`live-view${alert ? ' alert' : ''}`}
+        style={alert ? { '--alert-color': LEVELS[topLevel].color } : undefined}
+      >
         <video ref={videoRef} muted playsInline />
         {running && overlay && <LaneOverlay {...overlay} />}
         {running && overlay && <BoxOverlay {...overlay} />}
@@ -189,8 +198,9 @@ export default function LiveDrive() {
         {driveId !== null && <span>주행 {driveId}</span>}
         {rttMs !== null && <span>응답 {Math.round(rttMs)}ms</span>}
       </div>
-      <GpsPanel gps={gps} running={running} />
-      <DriveStats stats={stats} gps={gps} />
+      {/* 주행 중에는 속도·TTC만 크게, 끝난 뒤에 이번 주행 분석 숫자를 보여 준다 (운전 중 볼 것을 줄임) */}
+      {running && <LiveMetrics gps={gps} ttcS={topWarning(warnings)?.ttc_s ?? null} />}
+      {!running && stats.startedAt && <DriveStats stats={stats} gps={gps} />}
     </section>
   )
 }

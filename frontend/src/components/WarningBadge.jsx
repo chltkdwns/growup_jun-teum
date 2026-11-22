@@ -7,7 +7,7 @@ export default function WarningBadge({ warnings }) {
   const level = LEVELS[top?.level ?? 'safe']
 
   return (
-    <div className="warning-badge" style={{ background: level.color }}>
+    <div className="warning-badge" style={{ background: level.color, color: level.text }}>
       <strong>{level.label}</strong>
       {top && <span>{EVENT_TYPES[top.type] ?? top.type}</span>}
       {top?.ttc_s != null && <span>TTC {top.ttc_s.toFixed(1)}초</span>}

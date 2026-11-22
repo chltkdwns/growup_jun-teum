@@ -14,7 +14,7 @@ export default function NearMissCard({ event, selected, onSelect }) {
       onClick={() => onSelect(event.id)}
     >
       <div className="card-head">
-        <span className="badge" style={{ background: level.color }}>
+        <span className="badge" style={{ background: level.color, color: level.text }}>
           {level.label}
         </span>
         <strong>{EVENT_TYPES[event.type] ?? event.type}</strong>

@@ -2,14 +2,17 @@
 // 단계 키는 서버(schema.sql events.level)가 보내는 값 그대로다. 화면은 단계를 다시 계산하지 않는다.
 
 export const API_URL = import.meta.env.VITE_API_URL
+// 서버에 닿지 않을 때 보여 줄 말 (브라우저 원문 "Failed to fetch" 대신)
+export const CONNECT_ERROR = '서버에 연결할 수 없어요'
 export const DEVICE_ID = import.meta.env.VITE_DEVICE_ID
 
 // docs/SPEC.md "경고 단계": 주의 노랑 / 경고 주황 / 위험 빨강
+// text: 그 색 배경 위에 쓸 글자색. 흰 글자는 노랑(1.9:1)·주황(2.8:1) 위에서 대비가 부족해 어두운 글자를 쓴다
 export const LEVELS = {
-  safe: { label: '안전', color: '#4b5563' }, // SPEC: 안전은 '기본' (따로 강조하지 않는 회색)
-  caution: { label: '주의', color: '#eab308' },
-  warning: { label: '경고', color: '#f97316' },
-  danger: { label: '위험', color: '#dc2626' },
+  safe: { label: '안전', color: '#4b5563', text: '#ffffff' }, // SPEC: 안전은 '기본' (따로 강조하지 않는 회색)
+  caution: { label: '주의', color: '#eab308', text: '#1a1200' },
+  warning: { label: '경고', color: '#f97316', text: '#1a0a00' },
+  danger: { label: '위험', color: '#dc2626', text: '#ffffff' },
 }
 
 // schema.sql events.type 값 → 화면 이름
@@ -35,6 +38,8 @@ export const ANALYSIS_POLL_MS = 2000
 
 // 한 프레임에 경고가 여러 개면 화면에는 가장 높은 단계 하나를 크게 보여 준다 (단계는 서버가 정한 값 그대로)
 export const LEVEL_ORDER = ['safe', 'caution', 'warning', 'danger']
+// 카메라 화면 테두리로 한 번 더 알리는 단계 (아찔한 순간으로 저장되는 단계와 같음)
+export const ALERT_LEVELS = ['warning', 'danger']
 
 // 실시간 주행: 서버로 보내는 프레임 크기와 화질. 원본(1080p)을 그대로 보내면 폰 데이터와 전송 시간이 커진다
 export const LIVE_FRAME_WIDTH_PX = 640 // 가로 폭 (px)
@@ -80,3 +85,6 @@ export const WARNING_SOUNDS = {
 }
 export const BEEP_MS = 150 // 삐 한 번 길이 (ms)
 export const BEEP_GAP_MS = 80 // 삐 사이 간격 (ms)
+
+// 앱 시작 인트로 길이 (ms). index.css .intro 애니메이션의 끝(1.5초 + 0.3초 사라짐)과 같아야 한다
+export const INTRO_MS = 1800

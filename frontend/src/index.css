@@ -1,80 +1,130 @@
 /* 휴대폰 화면(Capacitor) 기준. 넓은 화면에서는 가운데 한 줄로 보인다 */
+/* 색은 여기 변수로만 정한다 (로고 초록 팔레트). 경고 단계 색은 SPEC 기준이라 constants.js LEVELS에 따로 있고,
+   초록은 버튼·선택 표시에만 쓴다 (경고 표시에 쓰면 '안전'으로 오해됨) */
+:root {
+  --bg: #0f1717;
+  --surface: #1a2626;
+  --surface-2: #2a3a3a;
+  --border: #243333;
+  --text: #f0f0f0;
+  --text-muted: #9fb0ad;
+  --primary: #18b860; /* 로고 초록 */
+  --primary-hover: #14a055;
+  --on-primary: #06210f; /* 초록 위 글자. 흰 글자는 대비 2.6:1이라 쓰지 않는다 */
+}
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #111827; color: #f3f4f6; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
 main { max-width: 640px; margin: 0 auto; padding: 12px 16px 24px; }
 h1 { font-size: 1.4rem; margin: 8px 0 16px; }
-.muted { color: #9ca3af; }
+.muted { color: var(--text-muted); }
 .error { color: #f87171; }
+.retry { display: flex; align-items: center; gap: 12px; }
+.retry button { min-height: 44px; padding: 10px 16px; border: none; border-radius: 8px; background: var(--surface-2); color: inherit; font: inherit; }
 
 .list { display: flex; flex-direction: column; gap: 10px; }
 .card {
   text-align: left; width: 100%; padding: 12px 14px; border: none; border-left: 6px solid;
-  border-radius: 8px; background: #1f2937; color: inherit; font: inherit; cursor: pointer;
+  border-radius: 8px; background: var(--surface); color: inherit; font: inherit; cursor: pointer;
 }
 .card:disabled { opacity: 0.5; cursor: default; }
-.card.selected { background: #374151; }
+.card.selected { background: var(--surface-2); }
 .card-head { display: flex; align-items: center; gap: 8px; }
-.badge { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #fff; }
-.card-time { margin-top: 4px; font-size: 0.85rem; color: #9ca3af; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.card-time { margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); }
 .card-stats { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.9rem; }
 
-.player { position: sticky; top: 0; z-index: 1; margin-bottom: 16px; background: #111827; padding-bottom: 8px; }
+.player { position: sticky; top: 0; z-index: 1; margin-bottom: 16px; background: var(--bg); padding-bottom: 8px; }
 .player video { width: 100%; border-radius: 8px; background: #000; }
-.close { margin-top: 6px; padding: 6px 14px; border: none; border-radius: 6px; background: #374151; color: inherit; }
+.close { margin-top: 6px; padding: 6px 14px; border: none; border-radius: 6px; background: var(--surface-2); color: inherit; }
 
-.upload { margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: #1f2937; }
-.upload input { display: block; width: 100%; margin-bottom: 8px; }
-.upload button { padding: 6px 14px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; }
+.upload { margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: var(--surface); }
+/* 업로드: 손가락으로 누르기 쉬운 크기(높이 48px 이상) */
+.upload button, .file-button {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 16px;
+  border: none; border-radius: 8px; font: inherit; font-weight: 700;
+}
+.upload button { background: var(--primary); color: var(--on-primary); }
+.upload button:not(:disabled):hover { background: var(--primary-hover); }
 .upload button:disabled { opacity: 0.5; }
+.file-button { margin-bottom: 8px; background: var(--surface-2); color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-button.disabled { opacity: 0.5; cursor: default; }
+.file-button input { display: none; }
 .upload-status { margin-top: 10px; font-size: 0.9rem; }
-.progress { margin-top: 6px; height: 6px; border-radius: 999px; background: #374151; overflow: hidden; }
-.progress div { height: 100%; background: #2563eb; }
+.progress { margin-top: 6px; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.progress div { height: 100%; background: var(--primary); }
 
 /* 위쪽 줄: 왼쪽 로고 + 오른쪽 ☰ 메뉴 버튼 (화면 제목은 그 아래 main의 h1) */
-.topbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #111827; border-bottom: 1px solid #1f2937; }
+.topbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+/* 넓은 화면(PC)에서도 위·아래 바의 내용이 main과 같은 640px 폭 안에 오게: 배경은 화면 끝까지, 좌우 여백만 늘린다 */
+.topbar { padding-inline: max(12px, calc((100% - 640px) / 2 + 12px)); }
+.bottom-nav { padding-inline: max(0px, calc((100% - 640px) / 2)); }
 .logo-button { padding: 0; border: none; background: none; display: flex; }
 .logo-button img { height: 36px; }
 
 /* 아래 고정 바: 스크롤해도 화면 맨 아래에 붙어 있다. main 아래 여백은 바에 내용이 가려지지 않게 */
 main { padding-bottom: 80px; }
-.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; background: #111827; border-top: 1px solid #1f2937; }
-.bottom-nav button { flex: 1; padding: 18px 0; border: none; background: none; color: #9ca3af; font: inherit; font-weight: 700; }
-.bottom-nav button.active { color: #fff; box-shadow: inset 0 3px 0 #2563eb; }
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; background: var(--bg); border-top: 1px solid var(--border); }
+.bottom-nav button { flex: 1; padding: 18px 0; border: none; background: none; color: var(--text-muted); font: inherit; font-weight: 700; }
+.bottom-nav button.active { color: var(--text); box-shadow: inset 0 3px 0 var(--primary); }
 .menu-button { width: 40px; height: 40px; border: none; border-radius: 8px; background: none; color: inherit; font-size: 1.4rem; }
 /* 메뉴는 ☰ 버튼이 있는 오른쪽에서 열린다 */
 .menu-backdrop { position: fixed; inset: 0; z-index: 3; display: flex; justify-content: flex-end; background: rgba(0, 0, 0, 0.5); }
-.menu { width: 240px; height: 100%; padding: 12px; background: #1f2937; display: flex; flex-direction: column; gap: 4px; }
+.menu { width: 240px; height: 100%; padding: 12px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
 .menu-title { padding: 8px 12px 16px; font-size: 1.3rem; font-weight: 700; }
-.menu button { padding: 14px 12px; border: none; border-radius: 8px; background: none; color: #d1d5db; font: inherit; text-align: left; }
-.menu button.active { background: #374151; color: #fff; font-weight: 700; }
+.menu button { padding: 14px 12px; border: none; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: left; }
+.menu button.active { background: var(--surface-2); color: var(--text); font-weight: 700; }
 
 /* 실시간 주행 */
 .live-view { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
 .live-view video { width: 100%; height: 100%; object-fit: cover; }
+/* 경고·위험 테두리: 비디오 위에 겹친 투명한 판에 안쪽 그림자로 그린다 (부모에 직접 그리면 비디오에 가려짐) */
+.live-view.alert::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 6px var(--alert-color); pointer-events: none; }
 .live-idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
 /* 박스·차선: 비디오와 같은 크기로 겹쳐 그림 (클릭은 아래로 통과) */
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* 경고 배지: 카메라 오른쪽 위 */
 .warning-badge {
   position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end;
-  padding: 6px 12px; border-radius: 8px; color: #fff; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  min-width: 120px; padding: 10px 18px; border-radius: 8px; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-.warning-badge strong { font-size: 1.4rem; }
+.warning-badge strong { font-size: 2.4rem; line-height: 1.1; }
 .live-info { display: flex; gap: 12px; min-height: 1.4em; margin: 8px 0; font-size: 0.85rem; }
-.live-button { width: 100%; padding: 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700; }
-.live-button.stop { background: #374151; }
+.live-button { width: 100%; padding: 16px; border: none; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: 1.1rem; font-weight: 700; }
+.live-button.stop { background: var(--surface-2); color: var(--text); }
 
 /* 카메라 아래 패널 (GPS, 이번 주행 분석) */
-.panel { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #1f2937; }
-.panel h2 { margin: 0 0 8px; font-size: 0.95rem; color: #9ca3af; }
-.speed { font-size: 2rem; font-weight: 700; }
-.speed small { font-size: 0.9rem; font-weight: 400; color: #9ca3af; }
+.panel { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: var(--surface); }
+.panel h2 { margin: 0 0 8px; font-size: 0.95rem; color: var(--text-muted); }
+/* 주행 중 큰 숫자 두 개 (LiveMetrics) */
+.live-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.live-metrics span { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.live-metrics strong { font-size: 2rem; }
+.live-metrics .error { grid-column: 1 / -1; margin: 0; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; font-size: 0.9rem; }
-.stats div span { display: block; color: #9ca3af; font-size: 0.8rem; }
+.stats div span { display: block; color: var(--text-muted); font-size: 0.8rem; }
 .live-button { margin-top: 10px; }
 .panel.stats { margin-top: 0; }
 
 /* 주행 분석 시간 줄: 막대 위 점 하나 = 아찔한 순간 하나 (왼쪽 = 주행 시작) */
-.timeline { position: relative; height: 12px; margin-top: 10px; border-radius: 999px; background: #374151; }
+.timeline { position: relative; height: 12px; margin-top: 10px; border-radius: 999px; background: var(--surface-2); }
 .timeline span { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; }
 .upload .results-button { margin-top: 10px; }
+
+/* 인트로 (Intro.jsx): 0~0.7초 차선 긋기 → 0.5~1.2초 로고 등장 → 1.5~1.8초 전체가 사라짐 (끝 시각 = constants.js INTRO_MS) */
+.intro {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); animation: intro-out 0.3s ease-in 1.5s forwards;
+}
+/* 차선은 화면 아래부터 위로 드러나게 그린다 (잘라 보이는 범위 clip-path를 아래 → 위로 넓힘) */
+.intro-road {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  clip-path: inset(100% 0 0 0); animation: intro-draw 0.7s ease-out forwards;
+}
+.intro-lane { stroke: var(--primary); stroke-width: 6px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.intro-logo {
+  position: relative; width: 60%; max-width: 320px; opacity: 0; transform: scale(0.8);
+  animation: intro-logo 0.7s ease-out 0.5s forwards;
+}
+@keyframes intro-draw { to { clip-path: inset(55% 0 0 0); } } /* 55% = 차선 위끝(Intro.jsx y=55) */
+@keyframes intro-logo { to { opacity: 1; transform: scale(1); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
