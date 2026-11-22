@@ -2,7 +2,10 @@ import { API_URL, DEVICE_ID } from './constants.js'
 
 // 로그인 대신 모든 요청에 이 기기의 UUID를 헤더로 붙인다.
 // 서버는 이 헤더의 기기 것만 보여주고, 남의 기록은 404로 막는다.
-const DEVICE_HEADERS = { 'X-Device-Id': DEVICE_ID }
+// ngrok-skip-browser-warning: 서버를 ngrok 무료 주소로 열면, 브라우저(앱 WebView 포함) 요청에 JSON 대신
+// "경고 안내 페이지"(HTML)를 돌려준다. 이 헤더가 있으면 건너뛴다. ngrok이 아닌 서버에서는 그냥 무시되는 헤더다.
+// (WebSocket /live는 안내 페이지 없이 바로 연결되는 것을 확인함)
+const DEVICE_HEADERS = { 'X-Device-Id': DEVICE_ID, 'ngrok-skip-browser-warning': '1' }
 
 // 이 기기의 아찔한 순간 목록 (서버가 최근 것부터 정렬해서 준다)
 export async function fetchEvents() {
