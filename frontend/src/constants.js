@@ -50,19 +50,22 @@ export const LIVE_JPEG_QUALITY = 0.7 // JPEG 화질 (0~1)
 // 프레임을 보내는 최소 간격 (ms). 서버 답이 빨라도 초당 약 15장을 넘기지 않게 해서 배터리·데이터를 아낀다
 export const LIVE_MIN_FRAME_INTERVAL_MS = 66
 
-// 화면 목록 (키 → 화면 이름). 첫 화면은 주행. 이름은 헤더 아래 제목에도 쓴다
+// 화면 목록 (키 → 이름·아이콘·한 줄 설명). 첫 화면은 메인(home). 이름은 하위 화면 위쪽 줄 제목에도 쓴다
+// 아이콘은 라이브러리 없이 이모지로 둔다
 export const PAGES = {
-  drive: '주행',
-  rear: '후방 확인',
-  profile: '내 정보',
-  records: '내 위험 보기',
-  upload: '블랙박스 영상 분석',
-  analysis: '주행 분석',
+  home: { label: '틈', icon: '🏠', desc: '메인' },
+  drive: { label: '실시간 주행', icon: '🚗', desc: '카메라로 앞차·차선을 보고 바로 경고' },
+  upload: { label: '블랙박스 영상 분석', icon: '🎞️', desc: '녹화 영상을 올려 아찔한 순간 찾기' },
+  records: { label: '내 위험 보기', icon: '⚠️', desc: '저장된 아찔한 순간과 영상' },
+  map: { label: '내 위험 지도', icon: '🗺️', desc: '아찔한 순간이 일어난 곳 (시연용 예시)' },
+  analysis: { label: '주행 분석', icon: '📊', desc: '주행별 경고 횟수와 최저 TTC' },
+  rear: { label: '후방 확인', icon: '🔙', desc: '뒷차 급접근 확인 (준비 중)' },
+  profile: { label: '내 정보', icon: '👤', desc: '기기·설정 (준비 중)' },
 }
-// 아래 고정 바에 둘 화면 (운전 중 바로 누르는 것)
-export const BOTTOM_PAGES = ['drive', 'rear']
-// ☰ 메뉴에 둘 화면 (주행 전후에 보는 것)
-export const MENU_PAGES = ['profile', 'records', 'upload', 'analysis']
+// 왼쪽 서랍 메뉴에 넣을 화면 (순서대로)
+export const MENU_PAGES = ['drive', 'upload', 'records', 'map', 'analysis', 'rear', 'profile']
+// 메인 화면 바로가기 3칸
+export const HOME_SHORTCUTS = ['upload', 'records', 'analysis']
 
 // GPS: 정확도(오차 반경)가 이보다 나쁜 위치는 거리·속도 계산에 쓰지 않는다 (m). 멈춰 있어도 위치가 튀어서 거리가 늘어나는 것 방지
 export const GPS_MAX_ACCURACY_M = 30
@@ -88,3 +91,7 @@ export const BEEP_GAP_MS = 80 // 삐 사이 간격 (ms)
 
 // 앱 시작 인트로 길이 (ms). index.css .intro 애니메이션의 끝(1.5초 + 0.3초 사라짐)과 같아야 한다
 export const INTRO_MS = 1800
+
+// 내 위험 지도: 기간 필터 이름, 처음 화면에서 모든 지점을 맞출 때 가장자리 여백 (px)
+export const MAP_PERIODS = { today: '오늘', week: '이번 주', all: '전체' }
+export const MAP_PADDING_PX = 40

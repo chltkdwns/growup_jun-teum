@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchEvents } from './api.js'
 import AppMenu from './components/AppMenu.jsx'
-import BottomNav from './components/BottomNav.jsx'
 import ClipPlayer from './components/ClipPlayer.jsx'
 import DriveAnalysis from './components/DriveAnalysis.jsx'
+import Home from './components/Home.jsx'
 import Intro from './components/Intro.jsx'
 import LiveDrive from './components/LiveDrive.jsx'
 import NearMissList from './components/NearMissList.jsx'
+import RiskMap from './components/RiskMap.jsx'
 import VideoUpload from './components/VideoUpload.jsx'
 import { CONNECT_ERROR, PAGES } from './constants.js'
 
-// 위쪽 줄(로고 + ☰), 화면 제목, 지금 고른 화면 하나, 아래 고정 바를 그린다 (라우터 라이브러리 없이 state 하나로).
+// 위쪽 줄과 지금 고른 화면 하나를 그린다 (라우터 라이브러리 없이 state 하나로).
+// 메인(home)은 로고 + ☰, 하위 화면은 ← 뒤로 + 가운데 제목 + ☰. 메뉴는 오른쪽 서랍(AppMenu).
 export default function App() {
-  const [page, setPage] = useState('drive')
+  const [page, setPage] = useState('home')
+  const [autoStart, setAutoStart] = useState(false) // 메인의 '주행 시작'으로 왔으면 주행 화면에서 바로 카메라를 켠다
   const [menuOpen, setMenuOpen] = useState(false)
   const [events, setEvents] = useState([])
   const [error, setError] = useState(null)
@@ -50,26 +53,40 @@ export default function App() {
   function selectPage(key) {
     setPage(key)
     setMenuOpen(false)
+    setAutoStart(false)
+  }
+
+  // 메인의 큰 '주행 시작' 버튼: 실시간 주행 화면으로 가면서 바로 시작하게 한다 (버튼을 두 번 누르지 않게)
+  function startDrive() {
+    selectPage('drive')
+    setAutoStart(true)
   }
 
   return (
     <>
       {showIntro && <Intro onDone={hideIntro} />}
-      <header className="topbar">
-        {/* 로고를 누르면 메인 화면(실시간 주행 카메라)으로 돌아간다 */}
-        <button className="logo-button" aria-label="메인 화면" onClick={() => selectPage('drive')}>
-          <img src="/teum_logo_white.png" alt="teum" />
-        </button>
-        <button className="menu-button" aria-label="메뉴" onClick={() => setMenuOpen(true)}>
+      <header className={`topbar${page === 'home' ? ' home' : ''}`}>
+        {page === 'home' ? (
+          <img className="topbar-logo" src="/teum_logo_white.png" alt="teum" />
+        ) : (
+          <>
+            <button className="icon-button" aria-label="뒤로" onClick={() => selectPage('home')}>
+              ←
+            </button>
+            <h1>{PAGES[page].label}</h1>
+          </>
+        )}
+        {/* ☰는 모든 화면에서 오른쪽 위 (목업 기준), 서랍도 오른쪽에서 열린다 */}
+        <button className="icon-button" aria-label="메뉴" onClick={() => setMenuOpen(true)}>
           ☰
         </button>
       </header>
       {menuOpen && <AppMenu page={page} onSelect={selectPage} onClose={() => setMenuOpen(false)} />}
 
       <main>
-        <h1>{PAGES[page]}</h1>
+        {page === 'home' && <Home onStartDrive={startDrive} onSelect={selectPage} />}
         {page === 'profile' && <p className="muted">내 정보는 준비 중입니다.</p>}
-        {page === 'drive' && <LiveDrive />}
+        {page === 'drive' && <LiveDrive autoStart={autoStart} />}
         {page === 'upload' && (
           <>
             <p className="muted">녹화된 블랙박스 영상을 올리면 서버가 분석해서 아찔한 순간을 찾아 줍니다.</p>
@@ -93,12 +110,12 @@ export default function App() {
             )}
           </>
         )}
+        {page === 'map' && <RiskMap />}
         {page === 'analysis' && <DriveAnalysis />}
         {page === 'rear' && (
           <p className="muted">후방 카메라(뒷차 급접근 확인)는 준비 중입니다.</p>
         )}
       </main>
-      <BottomNav page={page} onSelect={selectPage} />
     </>
   )
 }

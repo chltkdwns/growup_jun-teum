@@ -56,7 +56,8 @@ function updateStats(stats, warnings, rttMs) {
 // 실시간 주행 화면: 폰 뒤 카메라 영상을 서버(/live)로 한 장씩 보내고, 돌아온 경고를 크게 보여 준다.
 // 답을 받은 뒤에 다음 프레임을 보낸다. 그래서 서버는 늘 가장 최근 프레임만 처리하고, 밀린 프레임이 쌓이지 않는다.
 // 아찔한 순간 기록(앞뒤 5초 클립)은 서버가 알아서 한다. 화면은 결과를 그리기만 한다.
-export default function LiveDrive() {
+// autoStart: 메인의 '주행 시작'으로 들어왔으면 화면이 뜨자마자 카메라·연결을 시작한다
+export default function LiveDrive({ autoStart = false }) {
   const videoRef = useRef(null)
   // 프레임 사이에 계속 쓰는 값 (바뀌어도 다시 그릴 필요가 없어서 state가 아니라 ref)
   const sessionRef = useRef(null) // { ws, stream, canvas, sentAt }
@@ -173,6 +174,13 @@ export default function LiveDrive() {
       if (sessionRef.current === s) stop() // 서버 쪽에서 끊긴 경우
     }
   }
+
+  // 메인에서 '주행 시작'을 누르고 왔으면 바로 시작 (처음 한 번만)
+  // (카메라·서버 연결이라는 바깥 시스템을 켜는 effect라 그 안에서 상태가 바뀌는 건 의도된 것)
+  useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
+    if (autoStart) start()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 화면이 처음 뜰 때 한 번만
 
   // 경고·위험일 때 카메라 테두리를 그 단계 색으로 (단계는 서버가 정한 값 그대로)
   const topLevel = topWarning(warnings)?.level ?? 'safe'
